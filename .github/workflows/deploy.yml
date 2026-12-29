@@ -33,7 +33,7 @@ jobs:
                   HOST: ${{ secrets.OG_DEPLOY_HOST }}
                   USER: ${{ secrets.OG_DEPLOY_USER }}
                   SSH_KEY: ${{ secrets.OG_DEPLOY_SSH_KEY }}
-                  TARGET: /var/www/suntello.com/
+                  TARGET: suntello.com/
               run: |
                   set -euo pipefail
 
