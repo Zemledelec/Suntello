@@ -69,8 +69,11 @@ timeZones.load().then(() => {
     globus.sun.timeZoneProvider = timeZones;
 });
 
-const entityEditor = new EntityEditor({ visibility: true });
-const entityTree = new EntityTree({ entityEditor, visibility: true });
+// On a narrow screen the side windows are closed until the user opens them
+const isWideScreen = window.innerWidth >= 1024;
+
+const entityEditor = new EntityEditor({ visibility: isWideScreen });
+const entityTree = new EntityTree({ entityEditor, visibility: isWideScreen });
 
 entityEditor.events.on("select", (entity: Entity) => entityTree.addEntity(entity));
 
