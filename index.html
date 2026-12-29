@@ -3,7 +3,50 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-        <title>Suntello</title>
+        <title>Suntello: Sun Position and Shadow Map on a 3D Globe</title>
+        <meta
+            name="description"
+            content="See where the sun is and where the shadows fall anywhere on Earth, on any date and at any time. Free 3D map with terrain shadows and your own 3D models."
+        />
+        <meta name="author" content="Michael Gevlich" />
+        <meta name="theme-color" content="#000000" />
+        <link rel="canonical" href="https://suntello.com/" />
+
+        <!-- Link preview in messengers and social networks -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Suntello" />
+        <meta property="og:url" content="https://suntello.com/" />
+        <meta property="og:title" content="Suntello: Sun Position and Shadow Map on a 3D Globe" />
+        <meta
+            property="og:description"
+            content="See where the sun is and where the shadows fall anywhere on Earth, on any date and at any time."
+        />
+        <meta property="og:image" content="https://suntello.com/og-image.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Mountain shadows on the Suntello 3D globe" />
+        <meta property="og:locale" content="en_US" />
+        <meta name="twitter:card" content="summary_large_image" />
+
+        <!-- Structured data for search engines -->
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "Suntello",
+                "url": "https://suntello.com/",
+                "description": "Sun position and shadows anywhere on Earth, on any date and at any time, on a 3D globe.",
+                "image": "https://suntello.com/og-image.jpg",
+                "applicationCategory": "UtilitiesApplication",
+                "operatingSystem": "Any",
+                "browserRequirements": "Requires JavaScript and WebGL 2",
+                "isAccessibleForFree": true,
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+                "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+                "sameAs": "https://github.com/Zemledelec/Suntello",
+                "author": { "@type": "Person", "name": "Michael Gevlich" }
+            }
+        </script>
 
         <style>
             html,
@@ -33,6 +76,39 @@
                 animation: loading-pulse 1.4s ease-in-out infinite;
             }
 
+            #about {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                max-width: 640px;
+                margin: 0 auto;
+                padding: 24px;
+                color: #8a8a8a;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                font-size: 14px;
+                line-height: 1.5;
+                text-align: center;
+            }
+
+            #about h1 {
+                font-size: 18px;
+                font-weight: 500;
+            }
+
+            /* Keeps the text clear of the loading sign on low screens */
+            @media (max-height: 700px) {
+                #loading {
+                    align-items: flex-start;
+                    padding-top: 40px;
+                }
+            }
+
             @keyframes loading-pulse {
                 0%,
                 100% {
@@ -45,6 +121,19 @@
         </style>
     </head>
     <body>
+        <!-- Seen while the page loads, then the globe covers it -->
+        <main id="about">
+            <h1>Suntello: sun position and shadows on a 3D globe</h1>
+            <p>
+                Suntello shows where the sun is and where the shadows fall, anywhere on Earth, on any date and at any
+                time. Pick a place, move the timeline and watch the light change: the shadows of the mountains, day and
+                night, sunrise and sunset. You can also drop your own 3D model on the globe to see the shadow it casts.
+            </p>
+            <p>
+                For architects and builders, solar panel owners, photographers, gardeners, travelers, or anyone choosing
+                a home.
+            </p>
+        </main>
         <div id="loading">LOADING...</div>
         <div id="earth"></div>
         <script type="module" src="/src/main.ts"></script>
