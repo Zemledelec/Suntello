@@ -9,7 +9,9 @@ const ICON_BUTTON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24
  * Button that puts a pole 10 m high and 30 cm thick on the ground in the center of the screen.
  */
 export class ShadowPole extends Control {
-    protected _layer = new Vector("Shadow pole");
+    protected _layer = new Vector("Shadow pole", {
+        scaleByDistance: [50, 10000, 1]
+    });
 
     public override oninit() {
         const btn = new ui.Button({
