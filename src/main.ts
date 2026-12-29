@@ -84,6 +84,7 @@ entityEditor["_dialog"]["_dock"] = "right";
 globus.planet.addControls([
     new ShadowPole(),
     new control.LayerSwitcher(),
+    new control.Theme(),
     new control.TimelineControl(),
     entityTree,
     entityEditor,
