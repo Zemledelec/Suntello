@@ -1,0 +1,47 @@
+name: Deploy to suntello.com
+
+on:
+    workflow_dispatch:
+
+concurrency:
+    group: deploy
+    cancel-in-progress: false
+
+jobs:
+    deploy:
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Setup Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Install
+              run: npm ci
+
+            - name: Build
+              run: npm run build
+
+            - name: Upload
+              env:
+                  HOST: ${{ secrets.OG_DEPLOY_HOST }}
+                  USER: ${{ secrets.OG_DEPLOY_USER }}
+                  SSH_KEY: ${{ secrets.OG_DEPLOY_SSH_KEY }}
+                  TARGET: /var/www/suntello.com/
+              run: |
+                  set -euo pipefail
+
+                  mkdir -p ~/.ssh
+                  echo "$SSH_KEY" > ~/.ssh/deploy_key
+                  chmod 600 ~/.ssh/deploy_key
+                  ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+
+                  rsync -az --no-owner --no-group --delete --exclude ".well-known/" \
+                    -e "ssh -i ~/.ssh/deploy_key" \
+                    dist/ "$USER@$HOST:$TARGET"

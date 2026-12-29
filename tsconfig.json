@@ -1,0 +1,27 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "types": ["vite/client"],
+
+        "noEmit": true,
+        "isolatedModules": true,
+        "verbatimModuleSyntax": true,
+        "moduleDetection": "force",
+        "resolveJsonModule": true,
+        "useDefineForClassFields": true,
+        "skipLibCheck": true,
+
+        "strict": true,
+        // off while the scene is being built out - unused locals/params (TS6133)
+        // are normal work in progress here, and openglobus' own tsconfig does not
+        // enable these either
+        "noUnusedLocals": false,
+        "noUnusedParameters": false,
+        "noFallthroughCasesInSwitch": true,
+        "forceConsistentCasingInFileNames": true
+    },
+    "include": ["src", "vite.config.ts", "vitest.config.ts"]
+}

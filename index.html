@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+        <title>Suntello</title>
+
+        <style>
+            html,
+            body {
+                height: 100%;
+                margin: 0;
+                background: #000;
+            }
+
+            #loading {
+                position: fixed;
+                inset: 0;
+                z-index: 100;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #b6b6b6;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                font-size: 14px;
+                font-weight: 500;
+                letter-spacing: 0.25em;
+                animation: loading-pulse 1.4s ease-in-out infinite;
+            }
+
+            @keyframes loading-pulse {
+                0%,
+                100% {
+                    opacity: 0.35;
+                }
+                50% {
+                    opacity: 1;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div id="loading">LOADING...</div>
+        <div id="earth"></div>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>
