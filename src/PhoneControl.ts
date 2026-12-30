@@ -13,6 +13,10 @@ export const IS_MOBILE = matchMedia("(pointer: coarse)").matches;
 
 const PHONE_CAMERA_ANGLE = 67;
 
+// How far behind and above the phone the map flies to show the projector, meters
+const FLY_BACK = 100;
+const FLY_UP = 50;
+
 /**
  * Buttons for the phone: turn the map with the phone, show the video of its camera through the map,
  * or leave the map free and show on it where the phone looks.
@@ -54,7 +58,12 @@ export class PhoneControl extends Control {
             const container = this.renderer!.topRightContainer();
 
             this._btn.appendTo(container);
-            this._btn.events.on("change", (isActive: boolean) => (isActive ? this._start() : this._stop()));
+            this._btn.events.on("change", (isActive: boolean) => {
+                if (!isActive) {
+                    this._videoBtn.setActive(false);
+                }
+                this._switch(this._btn);
+            });
 
             this._videoBtn.appendTo(container);
             this._videoBtn.events.on("change", (isActive: boolean) =>
@@ -62,65 +71,70 @@ export class PhoneControl extends Control {
             );
 
             this._projectorBtn.appendTo(container);
-            this._projectorBtn.events.on("change", () => this._update());
+            this._projectorBtn.events.on("change", () =>
+                this._savedCam ? this._flyToProjector() : this._switch(this._projectorBtn)
+            );
 
             this._update();
         }
     }
 
-    protected async _start() {
-        try {
-            await this._sensors.start(this.planet!);
-        } catch (err) {
-            this._btn.setActive(false);
-            alert(`Can't look around: ${(err as Error).message}`);
-            return;
+    protected async _switch(btn: ui.ToggleButton) {
+        if (btn.isActive && !this._projector) {
+            try {
+                await this._sensors.start(this.planet!);
+            } catch (err) {
+                btn.setActive(false);
+                alert(`The phone sensors are not available: ${(err as Error).message}`);
+                return;
+            }
+
+            if (!this._projector) {
+                this._start();
+            }
         }
 
-        // Switched off while waiting
-        if (!this._btn.isActive) {
-            this._sensors.stop();
-        } else if (!this._projector) {
-            this._projector = new Projector({
-                depthCamera: {
-                    planet: this.planet!,
-                    near: 1,
-                    far: 10000
-                },
-                color: [1, 1, 1],
-                renderMode: "light"
-            });
-
-            this.renderer!.projectors.add(this._projector);
-            this.renderer!.events.on("predraw", this._onPredraw);
-            this._update();
+        if (!this._btn.isActive && !this._projectorBtn.isActive) {
+            this._stop();
         }
+
+        this._update();
+    }
+
+    protected _start() {
+        this._projector = new Projector({
+            depthCamera: {
+                planet: this.planet!,
+                near: 1,
+                far: 10000
+            },
+            color: [1, 1, 1],
+            renderMode: "light"
+        });
+
+        this.renderer!.projectors.add(this._projector);
+        this.renderer!.events.on("predraw", this._onPredraw);
     }
 
     protected _stop() {
-        this._videoBtn.setActive(false);
+        this._sensors.stop();
 
         if (this._projector) {
             this.renderer!.events.off("predraw", this._onPredraw);
             this.renderer!.projectors.remove(this._projector);
             this._projector = null;
-            this._sensors.stop();
-            this._update();
         }
     }
 
     protected _update() {
         //
-        // Either the map turns with the phone or the projector is shown, the video needs the first
+        // The projector is hidden while the map turns with the phone, the video is only for that time
         //
-        const isOn = !!this._projector;
-        const isFollowing = isOn && (!!this._video || !this._projectorBtn.isActive);
+        const isFollowing = !!this._projector && this._btn.isActive;
         const cam = this.planet!.camera;
 
-        for (const btn of [this._videoBtn, this._projectorBtn]) {
-            btn.preventClick = !isOn;
-            btn.el!.classList.toggle("phone-button-disabled", !isOn);
-        }
+        this._videoBtn.preventClick = !isFollowing;
+        this._videoBtn.el!.classList.toggle("phone-button-disabled", !isFollowing);
 
         if (this._projector) {
             this._projector.enabled = !isFollowing;
@@ -139,6 +153,19 @@ export class PhoneControl extends Control {
         }
 
         this.renderer!.requestRedraw();
+    }
+
+    protected _flyToProjector() {
+        const cam = this.planet!.camera;
+        const eye = cam.eye.clone();
+        const up = this.planet!.ellipsoid.getSurfaceNormal3v(eye);
+        const back = cam.getRight().cross(up).normalize();
+
+        this._savedCam = null;
+        this._projectorBtn.setActive(true, true);
+        this._btn.setActive(false);
+
+        cam.flyCartesian(eye.add(back.scaleTo(FLY_BACK)).addA(up.scaleTo(FLY_UP)), { look: eye });
     }
 
     protected _onPredraw = () => {

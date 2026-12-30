@@ -5,7 +5,7 @@ import { LonLat, Vec3 } from "@openglobus/og";
 import type { Planet, PlanetCamera } from "@openglobus/og";
 import geomagnetism from "geomagnetism";
 
-// Height of the eyes over the ground, meters
+// The lowest height of the eyes over the ground, meters
 const EYE_HEIGHT = 1.7;
 
 export const RAD = Math.PI / 180;
@@ -58,6 +58,17 @@ export class PhoneSensors {
         const lonLat = new LonLat(position.coords.longitude, position.coords.latitude);
         lonLat.height = (await planet.getHeightAboveELL(lonLat)) + EYE_HEIGHT;
 
+        let altitude = position.coords.altitude;
+
+        if (altitude !== null) {
+            // iPhone gives the height over the sea level, the others over the ellipsoid
+            if ("webkitCompassHeading" in DeviceOrientationEvent.prototype) {
+                altitude += planet.terrain!.geoid.getHeightLonLat(lonLat);
+            }
+
+            lonLat.height = Math.max(lonLat.height, altitude);
+        }
+
         // The compass shows the magnetic north, the map needs the true one
         this._declination = geomagnetism
             .model(new Date(), { allowOutOfBoundsModel: true })
@@ -79,10 +90,17 @@ export class PhoneSensors {
      * Puts the camera where the phone is and turns it the way the phone looks.
      */
     public applyTo(cam: PlanetCamera) {
-        const ellipsoid = cam.planet.ellipsoid;
-        const eye = ellipsoid.lonLatToCartesian(this._lonLat!);
+        const planet = cam.planet;
+        const eye = planet.ellipsoid.lonLatToCartesian(this._lonLat!);
+        const up = planet.ellipsoid.getSurfaceNormal3v(eye);
 
-        const up = ellipsoid.getSurfaceNormal3v(eye);
+        const ground = new Vec3();
+        const height = planet.getCartesianTerrainPoint(eye, ground);
+
+        if (height !== undefined && height < EYE_HEIGHT) {
+            eye.copy(ground.addA(up.scaleTo(EYE_HEIGHT)));
+        }
+
         const north = Vec3.proj_b_to_plane(Vec3.NORTH, up).normalize();
         const east = north.cross(up);
         const toWorld = ([e, n, u]: number[]) => east.scaleTo(e).addA(north.scaleTo(n)).addA(up.scaleTo(u));
@@ -91,11 +109,6 @@ export class PhoneSensors {
             cam.set(eye, eye.add(toWorld(this._forward)), toWorld(this._up));
         } else {
             cam.set(eye, eye.add(north), up);
-        }
-
-        // Stands on the terrain that is on the screen now
-        if (cam.checkTerrainCollision()) {
-            cam.setAltitude(EYE_HEIGHT);
         }
 
         cam.update();
