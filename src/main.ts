@@ -19,7 +19,7 @@ import { EntityEditor } from "@openglobus/ext-entity-editor";
 import { EntityTree } from "@openglobus/ext-entity-tree";
 import myLocation from "@openglobus/ext-my-location";
 import timeZonesSrc from "../assets/tz/timezones.geojson?url";
-import { PhoneControl } from "./PhoneControl";
+import { IS_MOBILE, PhoneControl } from "./PhoneControl";
 import { ShadowPole } from "./ShadowPole";
 
 const RESOURCES_SRC = `${import.meta.env.BASE_URL}res`;
@@ -57,7 +57,7 @@ const globus = new Globe({
         useTimeZones: true
     },
     atmosphereEnabled: true,
-    transparentBackground: true,
+    transparentBackground: IS_MOBILE,
     resourcesSrc: RESOURCES_SRC,
     fontsSrc: `${RESOURCES_SRC}/fonts`,
     extensions: [myLocation, dragAndDrop]

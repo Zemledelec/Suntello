@@ -9,6 +9,8 @@ const ICON_BUTTON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24
 const ICON_VIDEO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 10.500V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.500l4 4v-11z"/></svg>`;
 const ICON_PROJECTOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9h5l3 1.500v3L7 15H2z"/><path d="M12 10.500 22 5v14l-10-5.500z" opacity=".55"/></svg>`;
 
+export const IS_MOBILE = matchMedia("(pointer: coarse)").matches;
+
 const PHONE_CAMERA_ANGLE = 67;
 
 /**
@@ -48,7 +50,7 @@ export class PhoneControl extends Control {
         //
         // Only phones and tablets have the sensors
         //
-        if (matchMedia("(pointer: coarse)").matches) {
+        if (IS_MOBILE) {
             const container = this.renderer!.topRightContainer();
 
             this._btn.appendTo(container);
