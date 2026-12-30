@@ -6,7 +6,7 @@
         <title>Suntello: Sun Position and Shadow Map on a 3D Globe</title>
         <meta
             name="description"
-            content="See where the sun is and where the shadows fall anywhere on Earth, on any date and at any time. Free 3D map with terrain shadows and your own 3D models."
+            content="Sun position and shadows anywhere on Earth, at any time. Free 3D map for architects, photographers, gardeners, solar panel owners and home buyers."
         />
         <meta name="author" content="Michael Gevlich" />
         <meta name="theme-color" content="#000000" />
@@ -35,7 +35,7 @@
                 "@type": "WebApplication",
                 "name": "Suntello",
                 "url": "https://suntello.com/",
-                "description": "Sun position and shadows anywhere on Earth, on any date and at any time, on a 3D globe.",
+                "description": "Sun position and shadows anywhere on Earth, at any time. A 3D map for architects, photographers, gardeners, solar panel owners and home buyers.",
                 "image": "https://suntello.com/og-image.jpg",
                 "applicationCategory": "UtilitiesApplication",
                 "operatingSystem": "Any",
@@ -47,6 +47,14 @@
                 "author": { "@type": "Person", "name": "Michael Gevlich" }
             }
         </script>
+
+        <!-- Fonts of the welcome screen -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Ephesis&family=Quicksand:wght@300..500&display=block"
+        />
 
         <style>
             html,
@@ -76,37 +84,81 @@
                 animation: loading-pulse 1.4s ease-in-out infinite;
             }
 
-            #about {
+            #welcome {
                 position: fixed;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                max-width: 640px;
-                margin: 0 auto;
-                padding: 24px;
-                color: #8a8a8a;
-                font-family:
-                    system-ui,
-                    -apple-system,
-                    "Segoe UI",
-                    Roboto,
-                    sans-serif;
-                font-size: 14px;
-                line-height: 1.5;
+                inset: 0;
+                z-index: 1000;
+                display: flex;
+                overflow: auto;
+                /* Lifts the content 5% above the center */
+                padding-bottom: 10vh;
+                background: #000;
+                color: #fff;
+                font-family: Quicksand, sans-serif;
+                font-weight: 300;
+                line-height: 1.6;
                 text-align: center;
             }
 
-            #about h1 {
-                font-size: 18px;
-                font-weight: 500;
+            #welcome > div {
+                margin: auto;
+                padding: 24px;
             }
 
-            /* Keeps the text clear of the loading sign on low screens */
-            @media (max-height: 700px) {
-                #loading {
-                    align-items: flex-start;
-                    padding-top: 40px;
-                }
+            #welcome header {
+                display: inline-block;
+                margin-bottom: min(32px, 4vh);
+            }
+
+            #welcome h1 {
+                margin: 0 0 -0.2em;
+                color: antiquewhite;
+                font-family: Ephesis, cursive;
+                font-size: clamp(72px, min(22vw, 24vh), 160px);
+                font-weight: 400;
+                line-height: 1.1;
+                text-shadow: 1px 0 16px rgb(255 255 255 / 37%);
+            }
+
+            #welcome a {
+                display: block;
+                margin-right: -9.5%;
+                color: #c15757b3;
+                font-size: 12px;
+                font-weight: 500;
+                letter-spacing: 0.1em;
+                text-align: right;
+                text-decoration: none;
+            }
+
+            #welcome a:hover {
+                color: #fff;
+            }
+
+            #welcome p {
+                margin: 0;
+                color: #7c7c7c;
+                font-size: clamp(18px, 3vw, 25px);
+            }
+
+            #welcome button {
+                margin-top: min(32px, 4vh);
+                padding: 14px 32px;
+                border: 1px solid rgb(255 255 255 / 30%);
+                border-radius: 9px;
+                background: none;
+                color: rgb(255 255 255 / 90%);
+                font:
+                    500 14px Quicksand,
+                    sans-serif;
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                cursor: pointer;
+            }
+
+            #welcome button:hover {
+                border-color: rgb(255 255 255 / 60%);
+                color: #fff;
             }
 
             @keyframes loading-pulse {
@@ -121,18 +173,16 @@
         </style>
     </head>
     <body>
-        <!-- Seen while the page loads, then the globe covers it -->
-        <main id="about">
-            <h1>Suntello: sun position and shadows on a 3D globe</h1>
-            <p>
-                Suntello shows where the sun is and where the shadows fall, anywhere on Earth, on any date and at any
-                time. Pick a place, move the timeline and watch the light change: the shadows of the mountains, day and
-                night, sunrise and sunset. You can also drop your own 3D model on the globe to see the shadow it casts.
-            </p>
-            <p>
-                For architects and builders, solar panel owners, photographers, gardeners, travelers, or anyone choosing
-                a home.
-            </p>
+        <!-- The globe loads under this screen, the button only removes it -->
+        <main id="welcome">
+            <div>
+                <header>
+                    <h1>Suntello</h1>
+                    <a href="https://www.openglobus.org/" target="_blank">Powered by OpenGlobus</a>
+                </header>
+                <p>Sun position and shadows anywhere on Earth, at any time</p>
+                <button type="button" onclick="document.getElementById('welcome').remove()">Explore the globe</button>
+            </div>
         </main>
         <div id="loading">LOADING...</div>
         <div id="earth"></div>

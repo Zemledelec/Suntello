@@ -81,15 +81,19 @@ entityEditor.events.on("select", (entity: Entity) => entityTree.addEntity(entity
 entityTree["_dialog"]["_dock"] = "right";
 entityEditor["_dialog"]["_dock"] = "right";
 
+const theme = new control.Theme();
+
 globus.planet.addControls([
     new ShadowPole(),
     new control.LayerSwitcher(),
-    new control.Theme(),
+    theme,
     new control.TimelineControl(),
     entityTree,
     entityEditor,
     new control.PlanetCascadeShadowMap()
 ]);
+
+globus.renderer.getInnerContainer().appendChild(theme["_btn"].el!);
 
 const loadingEl = document.getElementById("loading");
 
