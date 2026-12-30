@@ -22,12 +22,14 @@
         "@openglobus/ext-entity-editor": "^2.0.2",
         "@openglobus/ext-entity-tree": "^1.0.1",
         "@openglobus/ext-my-location": "^1.0.0",
-        "@openglobus/og": "1.0.0-rc.59"
+        "@openglobus/og": "1.0.0-rc.59",
+        "geomagnetism": "^0.2.0"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
         "@typescript-eslint/eslint-plugin": "~8.77.0",
         "@typescript-eslint/parser": "~8.77.0",
+        "@vitejs/plugin-basic-ssl": "^2.3.0",
         "eslint": "^10.9.1",
         "globals": "^17.11.0",
         "jsdom": "^26.1.0",

@@ -21,9 +21,35 @@ body {
     position: relative;
     width: 100%;
     height: 100%;
+    background: #000;
 }
 
 .og-theme-button {
     left: 10px;
     bottom: 37px;
+}
+
+/* The canvas is over the video of the phone camera */
+#earth canvas {
+    position: relative;
+}
+
+.phone-button-disabled {
+    opacity: 0.4;
+}
+
+.phone-video {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.phone-opacity {
+    position: absolute;
+    top: 24px;
+    left: 70px;
+    width: calc(100% - 230px);
+    max-width: 240px;
+    margin: 0;
 }

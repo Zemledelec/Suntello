@@ -1,6 +1,9 @@
+import basicSsl from "@vitejs/plugin-basic-ssl";
 import { defineConfig } from "vite";
 
 export default defineConfig(({ mode }) => ({
+    // Phones give the position and the sensors only over https
+    plugins: [basicSsl()],
     build: {
         outDir: "dist",
         emptyOutDir: true,
@@ -19,6 +22,8 @@ export default defineConfig(({ mode }) => ({
         chunkSizeWarningLimit: 2000
     },
     server: {
+        // Opens the server to other devices in the local network
+        host: true,
         port: 3000,
         open: true
     },

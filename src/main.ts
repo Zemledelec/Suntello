@@ -19,6 +19,7 @@ import { EntityEditor } from "@openglobus/ext-entity-editor";
 import { EntityTree } from "@openglobus/ext-entity-tree";
 import myLocation from "@openglobus/ext-my-location";
 import timeZonesSrc from "../assets/tz/timezones.geojson?url";
+import { PhoneControl } from "./PhoneControl";
 import { ShadowPole } from "./ShadowPole";
 
 const RESOURCES_SRC = `${import.meta.env.BASE_URL}res`;
@@ -56,6 +57,7 @@ const globus = new Globe({
         useTimeZones: true
     },
     atmosphereEnabled: true,
+    transparentBackground: true,
     resourcesSrc: RESOURCES_SRC,
     fontsSrc: `${RESOURCES_SRC}/fonts`,
     extensions: [myLocation, dragAndDrop]
@@ -85,6 +87,7 @@ const theme = new control.Theme();
 
 globus.planet.addControls([
     new ShadowPole(),
+    new PhoneControl(),
     new control.LayerSwitcher(),
     theme,
     new control.TimelineControl(),
