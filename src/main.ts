@@ -19,6 +19,7 @@ import { EntityEditor } from "@openglobus/ext-entity-editor";
 import { EntityTree } from "@openglobus/ext-entity-tree";
 import myLocation from "@openglobus/ext-my-location";
 import timeZonesSrc from "../assets/tz/timezones.geojson?url";
+import { syncLocalTime } from "./localTime";
 import { IS_MOBILE, PhoneControl } from "./PhoneControl";
 import { ShadowPole } from "./ShadowPole";
 
@@ -84,13 +85,21 @@ entityTree["_dialog"]["_dock"] = "right";
 entityEditor["_dialog"]["_dock"] = "right";
 
 const theme = new control.Theme();
+const timeline = new control.TimelineControl();
+
+timeline.events.on("changelocaltime", (isActive: boolean) => {
+    if (isActive) {
+        syncLocalTime(timeline);
+    }
+});
 
 globus.planet.addControls([
     new ShadowPole(),
     new PhoneControl(),
     new control.LayerSwitcher(),
     theme,
-    new control.TimelineControl(),
+    timeline,
+    new control.OrthoSwitcher(),
     entityTree,
     entityEditor,
     new control.PlanetCascadeShadowMap()

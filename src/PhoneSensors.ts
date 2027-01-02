@@ -4,6 +4,7 @@
 import { LonLat, Vec3 } from "@openglobus/og";
 import type { Planet, PlanetCamera } from "@openglobus/og";
 import geomagnetism from "geomagnetism";
+import { getSunDirection } from "./sun";
 
 // The lowest height of the eyes over the ground, meters
 const EYE_HEIGHT = 1.7;
@@ -14,18 +15,22 @@ export const RAD = Math.PI / 180;
 const ORIENTATION_EVENT = "ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation";
 
 // Fields that only iPhone has
-type IOSOrientationEvent = DeviceOrientationEvent & { webkitCompassHeading?: number };
+type IOSOrientationEvent = DeviceOrientationEvent & { webkitCompassHeading?: number; webkitCompassAccuracy?: number };
 type IOSOrientationEventType = { requestPermission?: () => Promise<PermissionState> };
 
 /**
  * Where the phone is and where it looks.
  */
 export class PhoneSensors {
+    public isCalibrated = false;
+
     protected _onChange: () => void;
 
     protected _lonLat: LonLat | null = null;
     protected _declination = 0;
     protected _compassOffset: number | null = null;
+    protected _sunCorrection = 0;
+    protected _useCompass = true;
 
     // Where the phone looks and where the top of its screen points: east, north, up
     protected _forward: number[] | null = null;
@@ -82,8 +87,31 @@ export class PhoneSensors {
     }
 
     public stop() {
-        window.removeEventListener(ORIENTATION_EVENT, this._onOrientation as EventListener);
-        this._lonLat = this._forward = this._compassOffset = null;
+        if (!this.isCalibrated) {
+            window.removeEventListener(ORIENTATION_EVENT, this._onOrientation as EventListener);
+            this._lonLat = this._forward = this._compassOffset = null;
+        }
+    }
+
+    public isSunUp(): boolean {
+        return getSunDirection(this._lonLat!).height > 0;
+    }
+
+    /**
+     * Corrects the compass by the Sun. Call it while the phone looks exactly at the Sun.
+     */
+    public calibrateBySun() {
+        if (this._forward) {
+            const heading = Math.atan2(this._forward[0], this._forward[1]) / RAD;
+            this._sunCorrection = getSunDirection(this._lonLat!).azimuth - heading;
+            this._useCompass = false;
+            this.isCalibrated = true;
+
+            document.addEventListener("visibilitychange", () => {
+                this._useCompass = true;
+                this._compassOffset = null;
+            });
+        }
     }
 
     /**
@@ -119,7 +147,7 @@ export class PhoneSensors {
             return;
         }
 
-        let alpha = e.alpha - this._declination;
+        let alpha = e.alpha - this._declination - this._sunCorrection;
 
         // iPhone counts alpha from a random direction, the compass is separate
         if (e.webkitCompassHeading !== undefined) {
@@ -134,16 +162,16 @@ export class PhoneSensors {
         this._onChange();
     };
 
-    // How far alpha is from the compass, smoothed because the compass trembles
     protected _getCompassOffset(e: IOSOrientationEvent, heading: number): number {
         const [x, y, z] = getPhoneAxes(e.alpha!, e.beta!, e.gamma!);
 
-        // The compass follows the top of a flat phone and the back of an upright one
-        const alphaHeading = Math.atan2(y[0] - z[0], y[1] - z[1]) / RAD;
+        const alphaHeading = (Math.abs(y[2]) < 0.7 ? Math.atan2(y[0], y[1]) : Math.atan2(-z[0], -z[1])) / RAD;
+        const isClear = Math.abs(x[2] * y[2]) < 0.3 && z[2] > -0.7;
+        const hasCompass = e.webkitCompassAccuracy! >= 0;
 
         if (this._compassOffset === null) {
             this._compassOffset = heading - alphaHeading;
-        } else if (Math.abs(x[2]) < 0.5) {
+        } else if (this._useCompass && hasCompass && isClear) {
             const diff = heading - alphaHeading - this._compassOffset;
             this._compassOffset += 0.05 * (diff - 360 * Math.round(diff / 360));
         }

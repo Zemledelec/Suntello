@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { Control, Projector, ui } from "@openglobus/og";
-import type { PlanetCamera, Vec3 } from "@openglobus/og";
+import type { PlanetCamera, Vec3, control } from "@openglobus/og";
+import { syncLocalTime } from "./localTime";
 import { PhoneSensors, RAD } from "./PhoneSensors";
 
 const ICON_BUTTON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 4h6a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 15 20H9a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 9 4zm.5 2v11h5V6z"/><path d="M5 7.5 1 12l4 4.500zM19 7.5l4 4.500-4 4.500z"/></svg>`;
@@ -12,10 +13,6 @@ const ICON_PROJECTOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 export const IS_MOBILE = matchMedia("(pointer: coarse)").matches;
 
 const PHONE_CAMERA_ANGLE = 67;
-
-// How far behind and above the phone the map flies to show the projector, meters
-const FLY_BACK = 100;
-const FLY_UP = 50;
 
 /**
  * Buttons for the phone: turn the map with the phone, show the video of its camera through the map,
@@ -40,7 +37,7 @@ export class PhoneControl extends Control {
         title: "Show position on the map"
     });
 
-    protected _sensors = new PhoneSensors(() => this.renderer!.requestRedraw());
+    protected _sensors = new PhoneSensors(() => this._projector && this.renderer!.requestRedraw());
 
     protected _projector: Projector | null = null;
 
@@ -49,6 +46,7 @@ export class PhoneControl extends Control {
 
     protected _video: HTMLVideoElement | null = null;
     protected _opacityInput: HTMLInputElement | null = null;
+    protected _calibrationEl: HTMLElement | null = null;
 
     public override oninit() {
         //
@@ -66,14 +64,17 @@ export class PhoneControl extends Control {
             });
 
             this._videoBtn.appendTo(container);
-            this._videoBtn.events.on("change", (isActive: boolean) =>
-                isActive ? this._startVideo() : this._stopVideo()
-            );
+            this._videoBtn.events.on("change", (isActive: boolean) => {
+                if (isActive) {
+                    this._startVideo();
+                } else {
+                    this._stopCalibration();
+                    this._stopVideo();
+                }
+            });
 
             this._projectorBtn.appendTo(container);
-            this._projectorBtn.events.on("change", () =>
-                this._savedCam ? this._flyToProjector() : this._switch(this._projectorBtn)
-            );
+            this._projectorBtn.events.on("change", () => this._switch(this._projectorBtn));
 
             this._update();
         }
@@ -136,6 +137,10 @@ export class PhoneControl extends Control {
         this._videoBtn.preventClick = !isFollowing;
         this._videoBtn.el!.classList.toggle("phone-button-disabled", !isFollowing);
 
+        this._projectorBtn.preventClick = isFollowing;
+        this._projectorBtn.el!.classList.toggle("phone-button-disabled", isFollowing);
+        document.querySelector(".og-mylocation-button")?.classList.toggle("phone-button-disabled", isFollowing);
+
         if (this._projector) {
             this._projector.enabled = !isFollowing;
             this._projector.depthCamera.enabled = !isFollowing;
@@ -144,7 +149,10 @@ export class PhoneControl extends Control {
 
         if (isFollowing && !this._savedCam) {
             cam.stopFlying();
+            this.renderer!.setOrthographicProjection(false);
             this._savedCam = [cam.eye.clone(), cam.eye.add(cam.getForward()), cam.getUp()];
+            this._videoBtn.setActive(true);
+            this._startCalibration();
         } else if (!isFollowing && this._savedCam) {
             const [eye, look, up] = this._savedCam;
             this._savedCam = null;
@@ -155,21 +163,60 @@ export class PhoneControl extends Control {
         this.renderer!.requestRedraw();
     }
 
-    protected _flyToProjector() {
-        const cam = this.planet!.camera;
-        const eye = cam.eye.clone();
-        const up = this.planet!.ellipsoid.getSurfaceNormal3v(eye);
-        const back = cam.getRight().cross(up).normalize();
+    protected _startCalibration() {
+        //
+        // The compass can be wrong by tens of degrees, so the user shows once where the real Sun is
+        //
+        if (this._sensors.isCalibrated || !this._sensors.isSunUp()) {
+            return;
+        }
 
-        this._savedCam = null;
-        this._projectorBtn.setActive(true, true);
-        this._btn.setActive(false);
+        const el = document.createElement("div");
+        el.className = "phone-calibration";
+        el.innerHTML = `<div class="phone-calibration-cross"></div>
+            <div class="phone-calibration-message">
+                <p>Point the cross at the real Sun and press Apply</p>
+                <button>Apply</button>
+                <button>Cancel</button>
+            </div>`;
 
-        cam.flyCartesian(eye.add(back.scaleTo(FLY_BACK)).addA(up.scaleTo(FLY_UP)), { look: eye });
+        const buttons = el.querySelectorAll("button");
+
+        buttons[0].addEventListener("click", () => {
+            this._sensors.calibrateBySun();
+            this._setCurrentTime();
+            this._stopCalibration();
+        });
+        buttons[1].addEventListener("click", () => this._stopCalibration());
+
+        this.renderer!.getInnerContainer().append(el);
+        this._calibrationEl = el;
+    }
+
+    protected _stopCalibration() {
+        this._calibrationEl?.remove();
+        this._calibrationEl = null;
+    }
+
+    protected _setCurrentTime() {
+        //
+        // The Sun of the map must stand where the real one is, in the local time mode too
+        //
+        const timeline = this.renderer!.controls.timeline as control.TimelineControl;
+        const now = new Date();
+        const halfRange = timeline.model.range / 2;
+
+        timeline.model.set(new Date(now.getTime() - halfRange), new Date(now.getTime() + halfRange));
+        timeline.model.current = now;
+
+        if (this.planet!.sun!.localDateTime) {
+            syncLocalTime(timeline);
+        }
     }
 
     protected _onPredraw = () => {
         if (this._savedCam) {
+            this.planet!.camera.stopFlying();
             this._fitViewAngle();
             this._sensors.applyTo(this.planet!.camera);
         } else {
