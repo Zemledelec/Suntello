@@ -120,10 +120,10 @@
                 text-shadow: 1px 0 16px rgb(255 255 255 / 37%);
             }
 
-            #welcome a {
+            #welcome header a {
                 display: block;
                 margin-right: -9.5%;
-                color: #c15757b3;
+                animation: powered-colors 20s linear infinite;
                 font-size: 12px;
                 font-weight: 500;
                 letter-spacing: 0.1em;
@@ -132,6 +132,7 @@
             }
 
             #welcome a:hover {
+                animation: none;
                 color: #fff;
             }
 
@@ -139,6 +140,17 @@
                 margin: 0;
                 color: #7c7c7c;
                 font-size: clamp(18px, 3vw, 25px);
+            }
+
+            #welcome .demo {
+                margin-top: min(24px, 3vh);
+                color: antiquewhite;
+                font-size: 16px;
+                font-weight: 500;
+            }
+
+            #welcome .demo a {
+                color: inherit;
             }
 
             #welcome button {
@@ -161,6 +173,25 @@
                 color: #fff;
             }
 
+            @keyframes powered-colors {
+                0%,
+                100% {
+                    color: #ff7a7a;
+                }
+                20% {
+                    color: #ffc35c;
+                }
+                40% {
+                    color: #7be495;
+                }
+                60% {
+                    color: #5cc8ff;
+                }
+                80% {
+                    color: #c79bff;
+                }
+            }
+
             @keyframes loading-pulse {
                 0%,
                 100% {
@@ -181,6 +212,10 @@
                     <a href="https://www.openglobus.org/" target="_blank">Powered by OpenGlobus</a>
                 </header>
                 <p>Sun position and shadows anywhere on Earth, at any time</p>
+                <p class="demo">
+                    This is a demo. The project is under development and may contain errors.<br />
+                    <a href="https://github.com/Zemledelec/Suntello" target="_blank">View on GitHub</a>
+                </p>
                 <button type="button" onclick="document.getElementById('welcome').remove()">Explore the globe</button>
             </div>
         </main>
