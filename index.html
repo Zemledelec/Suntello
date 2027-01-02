@@ -137,19 +137,14 @@
             }
 
             #welcome p {
-                margin: 0;
-                color: #7c7c7c;
-                font-size: clamp(18px, 3vw, 25px);
-            }
-
-            #welcome .demo {
-                margin-top: min(24px, 3vh);
+                max-width: 680px;
+                margin: 0 auto min(16px, 2vh);
                 color: antiquewhite;
-                font-size: 16px;
-                font-weight: 500;
+                font-size: 17px;
+                font-weight: 400;
             }
 
-            #welcome .demo a {
+            #welcome p a {
                 color: inherit;
             }
 
@@ -211,10 +206,11 @@
                     <h1>Suntello</h1>
                     <a href="https://www.openglobus.org/" target="_blank">Powered by OpenGlobus</a>
                 </header>
-                <p>Sun position and shadows anywhere on Earth, at any time</p>
-                <p class="demo">
-                    This is a demo. The project is under development and may contain errors.<br />
-                    <a href="https://github.com/Zemledelec/Suntello" target="_blank">View on GitHub</a>
+                <p>Suntello shows the sun and its shadows on a 3D map, for any place, date and time.</p>
+                <p>
+                    This is a demo. The project is still in development, so you may run into errors. It is open source,
+                    and if you like it, you can support it with a
+                    <a href="https://github.com/Zemledelec/Suntello" target="_blank">star on GitHub</a>.
                 </p>
                 <button type="button" onclick="document.getElementById('welcome').remove()">Explore the globe</button>
             </div>
